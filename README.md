@@ -1,34 +1,24 @@
-# PlayForge — Next.js landing page starter
-
-A responsive gaming discovery website built with Next.js App Router.
+# PlayForge — Next.js landing page
 
 ## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000.
+## Configure real human verification
 
-## Offer verification
+The Verify button is now always visible. It remains disabled until the real Cloudflare challenge has been completed; if keys are missing, the page shows exactly which environment variables must be added. No client-side or fake verification is used.
 
-The game detail pages use a **Download** button that opens the human-verification page. The verification page shows a two-offer requirement and a generic **Verify** button; the tracking destination is configured privately in the page code.
+1. Create a Cloudflare Turnstile **Managed** widget and allow your deployed hostname.
+2. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env.local` for local testing and in your hosting provider for production.
+3. Set `OGADS_OFFER_URL` to the OGAds tracking URL supplied for your campaign. The current campaign URL is retained as the default.
+4. Redeploy after changing environment variables.
 
-The current postback endpoint is still a placeholder. Automatic two-offer confirmation and secure download unlocking are not active until the offer provider's authenticated server-side postback is configured and confirmed conversions are stored persistently. A click or redirect alone is not proof that offers were completed.
+The browser submits the Turnstile token to `/api/verify-human`; the server validates it with Cloudflare Siteverify before redirecting to the configured OGAds URL. The header logo links to the homepage.
 
-## Human verification (Cloudflare Turnstile)
+## Important: offer completion / download unlocking
 
-This project uses Cloudflare Turnstile for a real human/bot check. The widget may complete silently or show an interactive challenge depending on Cloudflare's risk assessment; it does not guarantee a visible puzzle for every visitor. The server validates every token with Cloudflare Siteverify before continuing to the sponsored-offer step.
-
-1. Create a free Cloudflare account and open Turnstile: https://dash.cloudflare.com/?to=/:account/turnstile
-2. Add a widget and allow your deployed hostname (for example, your Vercel domain). Choose **Managed** mode.
-3. Copy its Site Key and Secret Key.
-4. In Vercel, open Project → Settings → Environment Variables. Add:
-   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the Site Key
-   - `TURNSTILE_SECRET_KEY` = the Secret Key
-5. Apply the variables to Production (and Preview if needed), then redeploy.
-
-Do not commit the real secret key to GitHub. The secret belongs only in Vercel environment variables. Until both keys are configured, verification intentionally remains unavailable rather than pretending to verify.
-
-**Important:** Turnstile only verifies that a visitor passed the human check. It does not prove that two sponsored offers were completed. Automatic download unlocking still requires the offer network's documented, authenticated server-to-server postback and persistent conversion storage; do not unlock downloads from a redirect alone.
+The OGAds postback route is intentionally still locked as a placeholder. A tracking-link click or browser redirect is not proof that an offer was completed. Automatic unlock requires the exact authenticated OGAds postback format, a secure validation method, and persistent server-side conversion storage. Do not enable download access until those are implemented and tested with the campaign's actual OGAds postback settings.

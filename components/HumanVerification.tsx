@@ -1,8 +1,8 @@
 "use client";
 
 import Script from "next/script";
-import { useState } from "react";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 
 declare global {
   interface Window {
@@ -17,60 +17,93 @@ declare global {
 export default function HumanVerification({ gameTitle }: { gameTitle: string }) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const [token, setToken] = useState("");
-  const [widgetId, setWidgetId] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [scriptReady, setScriptReady] = useState(false);
+  const widgetId = useRef<string | null>(null);
 
-  function renderWidget() {
-    if (!siteKey || !window.turnstile || widgetId) return;
-    const id = window.turnstile.render("#turnstile-widget", {
+  const renderWidget = useCallback(() => {
+    if (!siteKey || !window.turnstile || widgetId.current) return;
+    const container = document.getElementById("turnstile-widget");
+    if (!container) return;
+    widgetId.current = window.turnstile.render(container, {
       sitekey: siteKey,
       theme: "dark",
       size: "flexible",
-      callback: (value: string) => { setToken(value); setStatus("Human check completed. Press Verify to continue."); },
-      "expired-callback": () => { setToken(""); setStatus("Verification expired. Please try again."); },
-      "error-callback": () => { setToken(""); setStatus("Verification could not load. Please refresh and try again."); },
+      callback: (value: string) => {
+        setToken(value);
+        setStatus("Human check completed. Press Verify to continue.");
+      },
+      "expired-callback": () => {
+        setToken("");
+        setStatus("Verification expired. Please complete the check again.");
+      },
+      "error-callback": () => {
+        setToken("");
+        setStatus("Cloudflare could not load the challenge. Refresh and try again.");
+      },
     });
-    setWidgetId(id);
-  }
+  }, [siteKey]);
+
+  useEffect(() => {
+    if (scriptReady) renderWidget();
+  }, [scriptReady, renderWidget]);
 
   async function verify() {
-    if (!token || busy) return;
+    if (!siteKey) {
+      setStatus("Verification is not configured yet. Add the Cloudflare Turnstile Site Key and Secret Key, then redeploy.");
+      return;
+    }
+    if (!token || busy) {
+      if (!token) setStatus("Complete the Cloudflare human check before pressing Verify.");
+      return;
+    }
     setBusy(true);
-    setStatus("Checking verification…");
+    setStatus("Checking your verification…");
     try {
       const response = await fetch("/api/verify-human", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ token, game: gameTitle }),
       });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Verification failed. Please try again.");
-      setStatus("Human check passed. Opening the next step…");
+      if (!response.ok || !result.success || !result.nextUrl) {
+        throw new Error(result.message || "Verification failed. Please try again.");
+      }
       window.location.assign(result.nextUrl);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Verification failed. Please try again.");
       setToken("");
-      if (widgetId) window.turnstile?.reset(widgetId);
+      if (widgetId.current) window.turnstile?.reset(widgetId.current);
       setBusy(false);
     }
   }
 
-  if (!siteKey) {
-    return <div className="offer-disclosure"><div className="disclosure-icon"><ShieldCheck size={19}/></div><div><b>Human verification setup required</b><p>The site owner must add the Cloudflare Turnstile site key and secret key in the hosting environment before visitors can verify. No fake verification is enabled.</p></div></div>;
-  }
-
   return (
     <div className="human-check">
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={renderWidget}/>
-      <div className="human-check-heading"><ShieldCheck size={20}/><b>Confirm you are human</b></div>
-      <p className="human-check-copy">Complete the security check below. If an interactive challenge is needed, Cloudflare will show it here.</p>
-      <div id="turnstile-widget" className="turnstile-slot" />
-      <button type="button" className="button-primary full-button" disabled={!token || busy} onClick={verify}>
-        {busy ? <><Loader2 size={17} className="spin"/> Verifying…</> : "Verify"}
+      <div className="human-check-heading"><ShieldCheck size={20} /><b>Confirm you are human</b></div>
+      <p className="human-check-copy">Complete Cloudflare’s security check for <b>{gameTitle}</b>. The sponsored offer opens only after the check is verified.</p>
+      {siteKey ? (
+        <>
+          <Script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            strategy="afterInteractive"
+            onReady={() => setScriptReady(true)}
+            onError={() => setStatus("Cloudflare challenge failed to load. Check your connection and refresh.")}
+          />
+          <div id="turnstile-widget" className="turnstile-slot" />
+        </>
+      ) : (
+        <div className="verification-config-warning" role="status">
+          <AlertCircle size={17} />
+          <span>Cloudflare keys are missing. Add <code>NEXT_PUBLIC_TURNSTILE_SITE_KEY</code> and <code>TURNSTILE_SECRET_KEY</code> in your hosting environment to activate real verification.</span>
+        </div>
+      )}
+      <button type="button" className="button-primary full-button" disabled={!siteKey || !token || busy} onClick={verify}>
+        {busy ? <><Loader2 size={17} className="spin" /> Verifying…</> : "Verify"}
       </button>
       {status && <p className="human-check-status" role="status">{status}</p>}
-      <p className="fine-print">After the human check, you will continue to the sponsored-offer step. Completing offers is separate from this security check.</p>
+      <p className="fine-print">Human verification and sponsored-offer completion are separate checks.</p>
     </div>
   );
 }

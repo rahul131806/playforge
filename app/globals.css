@@ -35,3 +35,5 @@ body{background:var(--bg)}
 .human-check-status{font-size:11px;line-height:1.6;color:#e8b65f;margin:10px 0 0}
 .spin{animation:pf-spin 1s linear infinite}
 @keyframes pf-spin{to{transform:rotate(360deg)}}
+
+.verification-config-warning{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #e5a64c55;background:#e5a64c12;border-radius:9px;color:#f0c47e;font-size:11px;line-height:1.65;text-align:left;margin:12px 0}.verification-config-warning svg{flex:none;margin-top:1px}.verification-config-warning code{color:#fff0d2;overflow-wrap:anywhere}.human-check .button-primary{min-height:46px}.human-check .button-primary:disabled{opacity:.48;cursor:not-allowed;transform:none;filter:none}
