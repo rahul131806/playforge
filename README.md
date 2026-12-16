@@ -16,3 +16,19 @@ Open http://localhost:3000.
 The game detail pages use a **Download** button that opens the human-verification page. The verification page shows a two-offer requirement and a generic **Verify** button; the tracking destination is configured privately in the page code.
 
 The current postback endpoint is still a placeholder. Automatic two-offer confirmation and secure download unlocking are not active until the offer provider's authenticated server-side postback is configured and confirmed conversions are stored persistently. A click or redirect alone is not proof that offers were completed.
+
+## Human verification (Cloudflare Turnstile)
+
+This project uses Cloudflare Turnstile for a real human/bot check. The widget may complete silently or show an interactive challenge depending on Cloudflare's risk assessment; it does not guarantee a visible puzzle for every visitor. The server validates every token with Cloudflare Siteverify before continuing to the sponsored-offer step.
+
+1. Create a free Cloudflare account and open Turnstile: https://dash.cloudflare.com/?to=/:account/turnstile
+2. Add a widget and allow your deployed hostname (for example, your Vercel domain). Choose **Managed** mode.
+3. Copy its Site Key and Secret Key.
+4. In Vercel, open Project → Settings → Environment Variables. Add:
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the Site Key
+   - `TURNSTILE_SECRET_KEY` = the Secret Key
+5. Apply the variables to Production (and Preview if needed), then redeploy.
+
+Do not commit the real secret key to GitHub. The secret belongs only in Vercel environment variables. Until both keys are configured, verification intentionally remains unavailable rather than pretending to verify.
+
+**Important:** Turnstile only verifies that a visitor passed the human check. It does not prove that two sponsored offers were completed. Automatic download unlocking still requires the offer network's documented, authenticated server-to-server postback and persistent conversion storage; do not unlock downloads from a redirect alone.

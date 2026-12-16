@@ -24,3 +24,14 @@ body{background:var(--bg)}
 .disclosure-icon{color:#e9b15e}
 .rights-note{background:#ffffff0a}
 @media(max-width:600px){.verify-card{padding:28px 19px}}
+
+/* Cloudflare Turnstile human-check panel */
+.human-check{margin:22px 0 8px;padding:18px;text-align:left;background:#ffffff07;border:1px solid var(--line);border-radius:13px}
+.human-check-heading{display:flex;align-items:center;gap:9px;color:#efb45b;font-size:13px}
+.human-check-copy{font-size:11px;line-height:1.7;color:#a4aec0;margin:9px 0 14px}
+.turnstile-slot{min-height:66px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.human-check .button-primary{margin-top:14px;cursor:pointer}
+.human-check .button-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.human-check-status{font-size:11px;line-height:1.6;color:#e8b65f;margin:10px 0 0}
+.spin{animation:pf-spin 1s linear infinite}
+@keyframes pf-spin{to{transform:rotate(360deg)}}

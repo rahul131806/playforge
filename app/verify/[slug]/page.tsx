@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Info, ArrowRight } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Info } from "lucide-react";
+import HumanVerification from "@/components/HumanVerification";
 import { games } from "@/lib/games";
 
 export default function VerifyPage({ params }: { params: { slug: string } }) {
@@ -24,17 +25,15 @@ export default function VerifyPage({ params }: { params: { slug: string } }) {
         <div className="offer-disclosure">
           <div className="disclosure-icon"><Info size={19} /></div>
           <div>
-            <b>Complete 2 sponsored offers to unlock your download</b>
-            <p>You will first see the offer instructions. Review each sponsor and its terms before participating. Only completed and confirmed offers count. Do not pay or share sensitive information unless you trust the sponsor.</p>
+            <b>Secure human check</b>
+            <p>Complete the security check first. After it passes, you will continue to the sponsored-offer step. The offer provider independently confirms any eligible offer completions.</p>
           </div>
         </div>
 
-        <Link href={`/offers/${game.slug}`} className="button-primary full-button">
-          Start verification <ArrowRight size={17} />
-        </Link>
+        <HumanVerification gameTitle={game.title} />
 
         <Link href={`/games/${game.slug}`} className="button-ghost full-button">Back to game</Link>
-        <p className="fine-print">Your download unlocks after the offer provider confirms both completed offers.</p>
+        <p className="fine-print">A human check does not itself complete or confirm sponsored offers.</p>
       </section>
     </main>
   );
