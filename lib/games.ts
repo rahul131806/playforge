@@ -2,6 +2,8 @@ export type Game = {
   slug: string; title: string; genre: string; platform: string; access: string;
   description: string; year: string; size: string; requirements: string[];
   cover: string; screenshots: string[]; featured?: boolean; category: string;
+  /** Official Steam store listing, when a verified Steam app ID is available. */
+  storeUrl?: string;
 };
 
 // Discovery catalogue. Add publisher/store-approved access URLs when ready.
@@ -12,7 +14,7 @@ const fallbackCover = 'https://images.unsplash.com/photo-1511512578047-dfb367046
 const makeGame = (slug:string,title:string,genre:string,year:string,appId:string,category='Action',platform='PC',access='Paid · official store'):Game => {
   const cover = appId ? steamCover(appId) : fallbackCover;
   const shot = appId ? steamShot(appId) : cover;
-  return { slug,title,genre,year,platform,category,access,cover,screenshots:[shot,cover,shot],size:'Varies by edition',requirements:['Check the publisher’s official system requirements','Requirements vary by edition and updates','Use the official store listing for current details'],description:`Discover ${title}, a ${genre.toLowerCase()} game. Explore its gameplay, screenshots and key details. Check the publisher or official store for current editions, system requirements, pricing and legitimate access options.` };
+  return { slug,title,genre,year,platform,category,access,cover,screenshots:[shot,cover,shot],storeUrl:appId ? `https://store.steampowered.com/app/${appId}/` : undefined,size:'Varies by edition',requirements:['Check the publisher’s official system requirements','Requirements vary by edition and updates','Use the official store listing for current details'],description:`Discover ${title}, a ${genre.toLowerCase()} game. Explore its gameplay, screenshots and key details. Check the publisher or official store for current editions, system requirements, pricing and legitimate access options.` };
 };
 
 export const games: Game[] = [
