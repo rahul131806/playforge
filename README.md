@@ -11,18 +11,8 @@ npm run dev
 
 Open http://localhost:3000.
 
-## OGAds tracking link
+## Offer verification
 
-The game verification page now has a **Verify with OGAds** button that opens the publisher-provided tracking URL:
+The game detail pages use a **Download** button that opens the human-verification page. The verification page shows a two-offer requirement and a generic **Verify** button; the tracking destination is configured privately in the page code.
 
-`https://trkoffer.net/cl/i/27o3mk`
-
-**Important:** this is only the outbound tracking-link step. The project does not yet verify two completed offers or unlock downloads. The current postback endpoint intentionally returns HTTP 501. Before enabling automatic unlocking, configure the approved OGAds offerwall/postback using the current instructions in your OGAds publisher dashboard, validate postback authenticity server-side, prevent duplicate/replayed conversions, and persist confirmed conversions in a database. A browser redirect or button click is not proof of offer completion.
-
-Only link to game files you are authorized to distribute. Disclose offer requirements and sponsor terms clearly to visitors.
-
-## Deploy to Vercel
-
-1. Push this folder to a GitHub repository.
-2. Import it into Vercel as a Next.js project.
-3. Deploy after configuring the required production environment and database settings.
+The current postback endpoint is still a placeholder. Automatic two-offer confirmation and secure download unlocking are not active until the offer provider's authenticated server-side postback is configured and confirmed conversions are stored persistently. A click or redirect alone is not proof that offers were completed.
