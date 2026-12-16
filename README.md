@@ -44,3 +44,6 @@ The verification page intentionally does not redirect visitors to an offer provi
 
 ## Demo human verification
 The current `/verify/[slug]` page uses a **client-side simulated challenge** (select the game controller) so the UI and download-unlock flow can be tested without Cloudflare or OGAds credentials. It is intentionally not a real CAPTCHA and does not prove a visitor is human. Do not use this demo bypass for production access control or paid/offer-gated downloads. Replace it with a server-validated anti-bot provider and genuine offer-completion postbacks before launch.
+
+## Demo verification flow (testing only)
+The PlayForge security puzzle is a visual demo challenge, not a real CAPTCHA. After it passes, the user reaches a two-step sponsor-offer screen. The sponsor CTA opens the configured tracking URL in a new tab. In this demo build, the two “Simulate offer completion” controls mimic offer-network callbacks so the download action can be tested after returning to the site. These controls do not verify real conversions and must be removed/replaced with authenticated, server-side offer-network postbacks before any live campaign. Never treat a browser-side click or self-reported completion as a real offer conversion.

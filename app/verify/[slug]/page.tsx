@@ -20,7 +20,7 @@ export default function VerifyPage({ params }: { params: { slug: string } }) {
         <div className="eyebrow">PLAYFORGE SECURITY CHECK</div>
         <h1>Verify you're human<span className="gradient-text">.</span></h1>
         <p className="verify-intro">Complete this quick check to continue to <b>{game.title}</b>.</p>
-        <HumanVerification gameTitle={game.title} downloadUrl={game.downloadUrl} />
+        <HumanVerification gameTitle={game.title} gameSlug={game.slug} />
         <Link href={`/games/${game.slug}`} className="button-ghost full-button verify-back-button">Back to game</Link>
       </section>
     </main>
