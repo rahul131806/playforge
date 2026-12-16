@@ -1,105 +1,102 @@
 "use client";
 
-import Script from "next/script";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ShieldCheck, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ShieldCheck, CheckCircle2, LockKeyhole, Download, RotateCw } from "lucide-react";
 
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (container: string | HTMLElement, options: Record<string, unknown>) => string;
-      reset: (widgetId?: string) => void;
-      remove: (widgetId: string) => void;
-    };
-  }
-}
+/**
+ * DEMO-ONLY human-check simulation for local/staging UI testing.
+ * This is not a CAPTCHA and must be replaced with a real anti-bot provider
+ * before using the site to protect paid content or run a live offer campaign.
+ */
+export default function HumanVerification({
+  gameTitle,
+  downloadUrl,
+}: {
+  gameTitle: string;
+  downloadUrl?: string;
+}) {
+  const [choice, setChoice] = useState<string>("");
+  const [verified, setVerified] = useState(false);
+  const [error, setError] = useState("");
 
-export default function HumanVerification({ gameTitle }: { gameTitle: string }) {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const slotRef = useRef<HTMLDivElement>(null);
-  const widgetIdRef = useRef<string>("");
-  const [scriptReady, setScriptReady] = useState(false);
-  const [token, setToken] = useState("");
-  const [status, setStatus] = useState<"idle" | "checking" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const renderWidget = useCallback(() => {
-    if (!siteKey || !scriptReady || !window.turnstile || !slotRef.current || widgetIdRef.current) return;
-    widgetIdRef.current = window.turnstile.render(slotRef.current, {
-      sitekey: siteKey,
-      theme: "dark",
-      size: "flexible",
-      callback: (value: string) => {
-        setToken(value);
-        setStatus("idle");
-        setMessage("Security check completed. Press Verify to confirm.");
-      },
-      "expired-callback": () => {
-        setToken("");
-        setStatus("error");
-        setMessage("The security check expired. Please complete it again.");
-      },
-      "error-callback": () => {
-        setToken("");
-        setStatus("error");
-        setMessage("The security check could not load. Refresh the page and try again.");
-      },
-    });
-  }, [siteKey, scriptReady]);
-
-  useEffect(() => {
-    renderWidget();
-  }, [renderWidget]);
-
-  useEffect(() => () => {
-    if (widgetIdRef.current && window.turnstile) window.turnstile.remove(widgetIdRef.current);
-  }, []);
-
-  async function verify() {
-    if (!token || busy || status === "success") return;
-    setBusy(true);
-    setMessage("Confirming your security check…");
+  function verify() {
+    if (!choice) {
+      setError("Please select the game controller first.");
+      return;
+    }
+    if (choice !== "controller") {
+      setError("That is not a game controller. Please try again.");
+      setChoice("");
+      return;
+    }
+    setError("");
+    setVerified(true);
     try {
-      const response = await fetch("/api/verify-human", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, game: gameTitle }),
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Verification failed. Please try again.");
-      setStatus("success");
-      setMessage("Human verification successful.");
-      setToken("");
-    } catch (error) {
-      setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Verification failed. Please try again.");
-      setToken("");
-      if (widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
-    } finally {
-      setBusy(false);
+      sessionStorage.setItem(`playforge-demo-verified:${gameTitle}`, "yes");
+    } catch {
+      // The visual demo still works if browser storage is unavailable.
     }
   }
 
   return (
     <div className="human-check">
-      {siteKey && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={() => setScriptReady(true)} />}
-      <div className="human-check-heading"><ShieldCheck size={21}/><div><b>Human security check</b><span>Protected verification for {gameTitle}</span></div></div>
-      {!siteKey ? (
-        <div className="human-check-notice" role="status"><AlertCircle size={17}/><p>Human verification is temporarily unavailable while the site owner finishes the security setup.</p></div>
-      ) : status === "success" ? (
-        <div className="human-check-success" role="status"><CheckCircle2 size={20}/><div><b>Verified successfully</b><span>Your human check is complete.</span></div></div>
+      <div className="human-check-heading">
+        {verified ? <CheckCircle2 size={22} /> : <ShieldCheck size={22} />}
+        <div>
+          <b>{verified ? "Verification complete" : "Human verification"}</b>
+          <span>{verified ? "Your demo check was successful." : `Quick security check for ${gameTitle}`}</span>
+        </div>
+      </div>
+
+      {!verified ? (
+        <>
+          <div className="demo-challenge">
+            <p className="demo-question">Select the game controller</p>
+            <div className="demo-tiles" role="group" aria-label="Select the game controller">
+              {[
+                { id: "controller", icon: "🎮", label: "Game controller" },
+                { id: "car", icon: "🚗", label: "Car" },
+                { id: "ball", icon: "⚽", label: "Football" },
+              ].map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={`demo-tile ${choice === item.id ? "selected" : ""}`}
+                  onClick={() => { setChoice(item.id); setError(""); }}
+                  aria-pressed={choice === item.id}
+                  aria-label={item.label}
+                >
+                  <span>{item.icon}</span>
+                  <small>{item.label}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+          <button type="button" className="button-primary full-button human-verify-button" onClick={verify}>
+            <ShieldCheck size={17} /> Verify
+          </button>
+          {error && <p className="human-check-status is-error" role="alert">{error}</p>}
+          <p className="demo-disclaimer">Demo verification for testing only — not a real CAPTCHA.</p>
+        </>
       ) : (
         <>
-          <p className="human-check-copy">Complete the Cloudflare security challenge below. An interactive check may appear automatically.</p>
-          <div ref={slotRef} id="turnstile-widget" className="turnstile-slot" />
-          <button type="button" className="button-primary full-button human-verify-button" disabled={!token || busy} onClick={verify}>
-            {busy ? <><Loader2 size={17} className="spin"/> Checking…</> : "Verify"}
+          <div className="human-check-success" role="status">
+            <CheckCircle2 size={21} />
+            <div><b>You're verified!</b><span>The demo human check is complete.</span></div>
+          </div>
+          {downloadUrl ? (
+            <a href={downloadUrl} className="button-primary full-button demo-download" target="_blank" rel="noopener noreferrer">
+              <Download size={18} /> Download {gameTitle}
+            </a>
+          ) : (
+            <div className="human-check-notice"><LockKeyhole size={17}/><p>A download link has not been added for this game yet.</p></div>
+          )}
+          <button type="button" className="demo-reset" onClick={() => { setVerified(false); setChoice(""); }}>
+            <RotateCw size={14}/> Reset demo verification
           </button>
         </>
       )}
-      {message && status !== "success" && <p className={`human-check-status ${status === "error" ? "is-error" : ""}`} role="status">{message}</p>}
-      {status === "success" && <p className="human-check-status is-success" role="status">Human verification and any sponsored-offer requirements are separate steps.</p>}
     </div>
   );
 }

@@ -41,3 +41,6 @@ The human-check widget requires a real Turnstile site key and secret key from th
 - `TURNSTILE_SECRET_KEY` — the private secret key. Keep this server-side; never prefix it with `NEXT_PUBLIC_`.
 
 The verification page intentionally does not redirect visitors to an offer provider when they press **Verify**. It validates the Turnstile token on the server and displays a successful human-check state. Human verification is separate from any sponsored-offer completion or download authorization.
+
+## Demo human verification
+The current `/verify/[slug]` page uses a **client-side simulated challenge** (select the game controller) so the UI and download-unlock flow can be tested without Cloudflare or OGAds credentials. It is intentionally not a real CAPTCHA and does not prove a visitor is human. Do not use this demo bypass for production access control or paid/offer-gated downloads. Replace it with a server-validated anti-bot provider and genuine offer-completion postbacks before launch.
