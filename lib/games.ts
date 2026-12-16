@@ -1,9 +1,7 @@
 export type Game = {
   slug: string; title: string; genre: string; platform: string; access: string;
   description: string; year: string; size: string; requirements: string[];
-  cover: string; screenshots: string[]; featured?: boolean; category: string;
-  /** Official Steam store listing, when a verified Steam app ID is available. */
-  storeUrl?: string;
+  cover: string; screenshots: string[]; featured?: boolean; category: string; downloadUrl?: string;
 };
 
 // Discovery catalogue. Add publisher/store-approved access URLs when ready.
@@ -14,7 +12,7 @@ const fallbackCover = 'https://images.unsplash.com/photo-1511512578047-dfb367046
 const makeGame = (slug:string,title:string,genre:string,year:string,appId:string,category='Action',platform='PC',access='Paid · official store'):Game => {
   const cover = appId ? steamCover(appId) : fallbackCover;
   const shot = appId ? steamShot(appId) : cover;
-  return { slug,title,genre,year,platform,category,access,cover,screenshots:[shot,cover,shot],storeUrl:appId ? `https://store.steampowered.com/app/${appId}/` : undefined,size:'Varies by edition',requirements:['Check the publisher’s official system requirements','Requirements vary by edition and updates','Use the official store listing for current details'],description:`Discover ${title}, a ${genre.toLowerCase()} game. Explore its gameplay, screenshots and key details. Check the publisher or official store for current editions, system requirements, pricing and legitimate access options.` };
+  return { slug,title,genre,year,platform,category,access,cover,screenshots:[shot,cover,shot],size:'Varies by edition',requirements:['Check the publisher’s official system requirements','Requirements vary by edition and updates','Use the official store listing for current details'],description:`Discover ${title}, a ${genre.toLowerCase()} game. Explore its gameplay, screenshots and key details. Check the publisher or official store for current editions, system requirements, pricing and legitimate access options.` };
 };
 
 export const games: Game[] = [
@@ -86,3 +84,75 @@ export const games: Game[] = [
 ];
 
 export const categories = ['All','Action','Adventure','RPG','Shooter','Racing','Horror','Survival','Simulation','Strategy'];
+
+
+// User-provided destination URLs, mapped to the matching catalogue slug.
+const downloadLinks: Record<string, string> = {
+  'grand-theft-auto-v': 'https://filecr.com/pc-games/grand-theft-auto-gta-5-free-download-0041/?id=674186500000',
+  'red-dead-redemption-2': 'https://filecr.com/pc-games/red-dead-redemption-2-free-download-0013/?id=798673300000',
+  'cyberpunk-2077': 'https://filecr.com/pc-games/cyberpunk-2077-pc-download-0001/?id=695120330000',
+  'elden-ring': 'https://filecr.com/pc-games/elden-ring-free-download-0012/?id=364822070000',
+  'hogwarts-legacy': 'https://filecr.com/pc-games/hogwarts-legacy-download-free-0024/?id=580497820000',
+  'god-of-war': 'https://filecr.com/pc-games/god-of-war-for-pc/?id=813041820000',
+  'god-of-war-ragnarok': 'https://filecr.com/pc-games/god-of-war-ragnarok/?id=353035100000',
+  'marvels-spider-man-remastered': 'https://filecr.com/pc-games/marvels-spider-man-remastered-free-download/?id=082696910000',
+  'marvels-spider-man-2': 'https://filecr.com/pc-games/marvels-spider-man-2-free-download/?id=032088100000',
+  'ghost-of-tsushima-directors-cut': 'https://filecr.com/pc-games/ghost-of-tsushima-directors-cut-free-download-0022/?id=908645070000',
+  'assassins-creed-valhalla': 'https://filecr.com/pc-games/assassins-creed-valhalla-free-download-0022/?id=025637530000',
+  'assassins-creed-shadows': 'https://filecr.com/pc-games/assassins-creed-shadows-free-download-0027/?id=525337190000',
+  'the-witcher-3-wild-hunt': 'https://filecr.com/pc-games/the-witcher-3-wild-hunt-free-download-for-pc-0051/?id=197652380000',
+  'horizon-forbidden-west': 'https://filecr.com/pc-games/horizon-forbidden-west-complete-edition/?id=075319500000',
+  'days-gone': 'https://filecr.com/pc-games/days-gone/?id=750618970000',
+  'call-of-duty-modern-warfare-iii': 'https://filecr.com/pc-games/call-of-duty-modern-warfare-iii-free-download-0009/?id=143792030000',
+  'call-of-duty-black-ops-6': 'https://filecr.com/pc-games/call-of-duty-black-ops-6-free-download-for-pc-0009/?id=428082940000',
+  'call-of-duty-black-ops-7': 'https://filecr.com/pc-games/call-of-duty-black-ops-7-free-download-for-pc-0028/?id=529672560000',
+  'battlefield-2042': 'https://filecr.com/pc-games/battlefield-3-free-download-0020/?id=051563570000',
+  'battlefield-6': 'https://filecr.com/pc-games/battlefield-6-free-download-for-pc-0026/?id=103354980000',
+  'ready-or-not': 'https://filecr.com/pc-games/ready-or-not-free-download/',
+  'escape-from-tarkov': 'https://filecr.com/pc-games/escape-from-yandere-free-download-for-pc/',
+  'bodycam': 'https://filecr.com/pc-games/bodycam-free-download/',
+  'insurgency-sandstorm': 'https://filecr.com/pc-games/insurgency-sandstorm-free-download/',
+  'squad': 'https://filecr.com/pc-games/assault-squad-2-men-of-war-origins-2/',
+  'hunt-showdown-1896': 'https://filecr.com/pc-games/ranch-simulator-free-download/',
+  'hell-let-loose': 'https://filecr.com/pc-games/hell-let-loose-vietnam-free-download-for-pc-0004/?id=637594530000',
+  'doom-eternal': 'https://filecr.com/pc-games/doom-eternal-free-download-for-windows-0022/?id=757424026000',
+  'titanfall-2': 'https://filecr.com/pc-games/titanfall-2-free-download-for-pc-0001/?id=195748250000',
+  'metro-exodus': 'https://filecr.com/pc-games/metro-exodus-free-download/',
+  'forza-horizon-5': 'https://filecr.com/pc-games/forza-horizon-5-download-pc/',
+  'forza-motorsport': 'https://filecr.com/pc-games/forza-motorsport-free-download-for-windows/',
+  'need-for-speed-unbound': 'https://filecr.com/pc-games/need-for-speed-unbound-free-download/',
+  'need-for-speed-heat': 'https://filecr.com/pc-games/need-for-speed-heat-free-download-0005/?id=107984350000',
+  'the-crew-motorfest': 'https://filecr.com/pc-games/the-crew-free-download-for-windows/',
+  'assetto-corsa-competizione': 'https://filecr.com/pc-games/assetto-corsa-competizione-free-download/',
+  'f1-25': 'https://filecr.com/pc-games/f1-25-free-download-for-pc-0011/?id=046237200000',
+  'beamng-drive': 'https://filecr.com/pc-games/beamng-drive-free-download-pc/',
+  'euro-truck-simulator-2': 'https://filecr.com/pc-games/euro-truck-simulator-2-free-download/',
+  'american-truck-simulator': 'https://filecr.com/pc-games/american-truck-simulator-free-download/',
+  'resident-evil-4-remake': 'https://filecr.com/pc-games/resident-evil-4-free-download-for-windows-0027/?id=060605040000',
+  'resident-evil-village': 'https://filecr.com/pc-games/resident-evil-village-0035/?id=949824666000',
+  'silent-hill-2-remake': 'https://filecr.com/pc-games/silent-hill-2-free-download-0007/?id=322161260000',
+  'the-last-of-us-part-i': 'https://filecr.com/pc-games/the-last-of-us-part-ii-remastered-free-download-0017/?id=037952102400',
+  'dying-light-2-stay-human': 'https://filecr.com/pc-games/dying-light-2-stay-human-free-download/',
+  'dead-space-remake': 'https://filecr.com/pc-games/dead-space-2-free-download-0023/?id=462587920000',
+  'the-outlast-trials': 'https://filecr.com/pc-games/the-outlast-trials-download-free/',
+  'phasmaphobia': 'https://filecr.com/pc-games/phasmophobia-free-download-for-pc/',
+  'sons-of-the-forest': 'https://filecr.com/pc-games/sons-of-the-forest-free-download/',
+  'the-forest': 'https://filecr.com/pc-games/the-forest-free-download-for-windows/',
+  'dead-by-daylight': 'https://filecr.com/pc-games/dead-by-daylight/',
+  'ark-survival-ascended': 'https://filecr.com/pc-games/ark-survival-ascended-free-download-for-pc/',
+  'the-sims-4': 'https://filecr.com/pc-games/the-sims-4-free-download-0002/?id=252332646000',
+  'microsoft-flight-simulator-2024': 'https://filecr.com/pc-games/microsoft-flight-simulator-2024/',
+  'cities-skylines-ii': 'https://filecr.com/pc-games/cities-skylines-ii-free-download/',
+  'planet-zoo': 'https://filecr.com/search/?q=Planet%20Zoo',
+  'crusader-kings-iii': 'https://filecr.com/pc-games/crusader-kings-iii-free-download/',
+  'civilization-vii': 'https://filecr.com/pc-games/sid-meiers-civilization-vii-free-download-0012/?id=596886100000',
+  'baldurs-gate-3': 'https://filecr.com/pc-games/baldurs-gate-3-free-download/?id=004601400000',
+  'black-myth-wukong': 'https://filecr.com/pc-games/download-black-myth-wukong/',
+  'monster-hunter-wilds': 'https://filecr.com/pc-games/monster-hunter-wilds-free-download-for-pc-0040/?id=659534750000',
+  'palworld': 'https://filecr.com/pc-games/free-download-palworld-game-pc/',
+  'rust': 'https://filecr.com/pc-games/rust/',
+  'project-zomboid': 'https://filecr.com/pc-games/project-zomboid-free-download/',
+  'mount-blade-ii-bannerlord': 'https://filecr.com/pc-games/mount-and-blade-ii-bannerlord-free-download/',
+};
+
+games.forEach((game) => { game.downloadUrl = downloadLinks[game.slug]; });
