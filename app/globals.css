@@ -4,3 +4,23 @@
 .library-toolbar{display:flex;gap:12px;margin:25px 0 15px}.search-box,.platform-select{height:48px;display:flex;align-items:center;gap:11px;background:#101421;border:1px solid var(--line);border-radius:11px;padding:0 15px;color:#8f9bb0}.search-box{flex:1}.search-box input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font:500 13px 'DM Sans'}.search-box input::placeholder{color:#778196}.search-box kbd{font-size:10px;color:#7e899e;border:1px solid var(--line);border-radius:5px;padding:3px 6px}.platform-select select{background:transparent;border:0;outline:0;color:#dfe4ef;font:600 12px 'DM Sans';cursor:pointer}.platform-select option{background:#101421;color:white}.category-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}.category-chips button{border:1px solid var(--line);background:#101421;color:#9da8ba;border-radius:20px;padding:8px 13px;font:600 11px 'DM Sans';cursor:pointer;transition:.2s}.category-chips button:hover,.category-chips button.active{background:#9b82ff;color:#090b14;border-color:#9b82ff}.library-result-line{display:flex;justify-content:space-between;gap:15px;color:#7f8ba0;font-size:10px;margin:0 1px 15px}.game-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 16px}.card-art{height:auto;aspect-ratio:3/4;background-color:#171b2a;background-size:cover;background-position:center top}.card-info h3{font-size:15px}.access-tag{max-width:calc(100% - 20px);font-size:8px}.empty-state{border:1px dashed var(--line);border-radius:14px;padding:45px 20px;text-align:center;color:var(--muted);font-size:13px}.trending-grid{margin-top:25px}.content-section{padding-top:82px}.category-section{padding-top:48px}@media(max-width:1100px){.game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:800px){.game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.library-toolbar{flex-direction:column}.platform-select{width:100%}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}.card-info h3{font-size:13px}.library-result-line{font-size:9px}.category-chips{gap:6px}.category-chips button{padding:7px 10px;font-size:10px}}
 
 .platform-tag{position:absolute;z-index:2;right:11px;top:13px;background:#8d79ffdf;color:#080a12;border-radius:6px;padding:7px 8px;font-size:8px;font-weight:800;letter-spacing:.3px}
+
+/* PlayForge refreshed game-store palette */
+:root{--bg:#0b0d10;--panel:#14181e;--panel2:#1b222b;--text:#f3f4f6;--muted:#9aa3ad;--line:rgba(255,255,255,.10);--purple:#f0a43a;--cyan:#8bc6b4}
+body{background:var(--bg)}
+.site-header{background:rgba(11,13,16,.92)}
+.brand-mark{background:linear-gradient(135deg,#f4b34f,#d97832);color:#17120b}
+.accent,.detail-meta svg{color:#e7a343}
+.eyebrow{color:#e5a348}
+.gradient-text{background:linear-gradient(90deg,#f3bd64,#e58b45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.button-primary{background:linear-gradient(105deg,#f1b653,#df8740);color:#1b140b}
+.button-primary:hover{filter:brightness(1.1)}
+.feature-play,.card-arrow{background:#e9a64a;color:#17120b}
+.access-tag{background:#101419e8}
+.category-grid a:hover{border-color:#d99a43}
+.verify-card{background:linear-gradient(150deg,#191e25,#11161c);border-color:#d99a4338}
+.verify-symbol{background:#e6a4471c;color:#efb45b;box-shadow:0 0 50px #d98d3520}
+.offer-disclosure{background:#ffffff06;border-color:#ffffff17}
+.disclosure-icon{color:#e9b15e}
+.rights-note{background:#ffffff0a}
+@media(max-width:600px){.verify-card{padding:28px 19px}}
